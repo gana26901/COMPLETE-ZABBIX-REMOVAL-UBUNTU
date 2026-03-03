@@ -1,0 +1,49 @@
+<!-- COMPLETE ZABBIX REMOVAL – UBUNTU (Full Clean Method) -->
+
+<!-- STEP 1 — Stop All Zabbix Services -->
+sudo systemctl stop zabbix-server
+sudo systemctl stop zabbix-agent
+sudo systemctl stop apache2
+
+<!-- STEP 2 — Remove Zabbix Packages -->
+sudo apt purge zabbix-server-mysql zabbix-server-pgsql zabbix-frontend-php \
+zabbix-apache-conf zabbix-nginx-conf zabbix-agent zabbix-sql-scripts \
+zabbix-release -y
+
+<!-- Then clean unused packages -->
+sudo apt autoremove -y
+sudo apt autoclean
+
+<!-- Verify -->
+dpkg -l | grep zabbix
+
+
+<!-- STEP 3 — Remove Database (VERY IMPORTANT) -->
+sudo mysql -u root -p
+
+
+<!-- STEP 4 — Remove Zabbix Directories -->
+sudo rm -rf /etc/zabbix
+sudo rm -rf /var/log/zabbix
+sudo rm -rf /var/lib/zabbix
+sudo rm -rf /usr/share/zabbix
+
+<!-- STEP 5 — Remove Repository Manually (If Still Exists) -->
+ls /etc/apt/sources.list.d/ | grep zabbix
+
+sudo rm /etc/apt/sources.list.d/zabbix.list
+sudo apt update
+
+<!-- STEP 6 — Remove Database Server (Optional Full Clean) -->
+sudo apt purge mariadb-server mariadb-client mysql-server mysql-client -y
+sudo rm -rf /var/lib/mysql
+
+
+<!-- STEP 7 — Reboot -->
+sudo reboot
+
+
+<!-- STEP 8 — Final Verification Checklist -->
+dpkg -l | grep zabbix
+systemctl status zabbix-server
+ls /etc/zabbix
